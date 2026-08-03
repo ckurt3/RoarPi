@@ -1,0 +1,16 @@
+[project]
+name = "roarpi"
+version = "0.1.0"
+description = "Home Assistant-controlled Raspberry Pi bathroom audio player"
+requires-python = ">=3.11"
+dependencies = [
+    "paho-mqtt==2.1.0",
+    "pygame>=2.6,<3",
+]
+
+[project.scripts]
+roarpi = "roarpi.service:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"

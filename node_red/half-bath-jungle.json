@@ -1,0 +1,286 @@
+[
+  {
+    "id": "roarpi_tab",
+    "type": "tab",
+    "label": "RoarPi",
+    "disabled": false,
+    "info": "Half-bath motion controls the RoarPi jungle ambience over MQTT."
+  },
+  {
+    "id": "roarpi_motion_on",
+    "type": "server-state-changed",
+    "z": "roarpi_tab",
+    "name": "Half Bath occupied",
+    "server": "eece7e7f.6b09e",
+    "version": 6,
+    "outputs": 2,
+    "exposeAsEntityConfig": "",
+    "entities": {
+      "entity": [
+        "binary_sensor.half_bathroom_half_bath_matter_motion_occupancy"
+      ],
+      "substring": [],
+      "regex": []
+    },
+    "outputInitially": false,
+    "stateType": "str",
+    "ifState": "on",
+    "ifStateType": "str",
+    "ifStateOperator": "is",
+    "outputOnlyOnStateChange": true,
+    "for": "",
+    "forType": "num",
+    "forUnits": "minutes",
+    "ignorePrevStateNull": false,
+    "ignorePrevStateUnknown": false,
+    "ignorePrevStateUnavailable": false,
+    "ignoreCurrentStateUnknown": true,
+    "ignoreCurrentStateUnavailable": true,
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "entityState"
+      },
+      {
+        "property": "data",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "eventData"
+      },
+      {
+        "property": "topic",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      }
+    ],
+    "x": 170,
+    "y": 120,
+    "wires": [
+      [
+        "roarpi_mqtt_on"
+      ],
+      []
+    ]
+  },
+  {
+    "id": "roarpi_motion_off",
+    "type": "server-state-changed",
+    "z": "roarpi_tab",
+    "name": "Clear for 5 minutes",
+    "server": "eece7e7f.6b09e",
+    "version": 6,
+    "outputs": 2,
+    "exposeAsEntityConfig": "",
+    "entities": {
+      "entity": [
+        "binary_sensor.half_bathroom_half_bath_matter_motion_occupancy"
+      ],
+      "substring": [],
+      "regex": []
+    },
+    "outputInitially": false,
+    "stateType": "str",
+    "ifState": "off",
+    "ifStateType": "str",
+    "ifStateOperator": "is",
+    "outputOnlyOnStateChange": true,
+    "for": "5",
+    "forType": "num",
+    "forUnits": "minutes",
+    "ignorePrevStateNull": false,
+    "ignorePrevStateUnknown": false,
+    "ignorePrevStateUnavailable": false,
+    "ignoreCurrentStateUnknown": true,
+    "ignoreCurrentStateUnavailable": true,
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "entityState"
+      },
+      {
+        "property": "data",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "eventData"
+      },
+      {
+        "property": "topic",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      }
+    ],
+    "x": 170,
+    "y": 220,
+    "wires": [
+      [
+        "roarpi_mqtt_off"
+      ],
+      []
+    ]
+  },
+  {
+    "id": "roarpi_mqtt_on",
+    "type": "api-call-service",
+    "z": "roarpi_tab",
+    "name": "Jungle ON",
+    "server": "eece7e7f.6b09e",
+    "version": 7,
+    "debugenabled": false,
+    "action": "mqtt.publish",
+    "floorId": [],
+    "areaId": [],
+    "deviceId": [],
+    "entityId": [],
+    "labelId": [],
+    "data": "{\"topic\":\"roarpi/ambient/set\",\"payload\":\"ON\",\"qos\":1,\"retain\":true}",
+    "dataType": "json",
+    "mergeContext": "",
+    "mustacheAltTags": false,
+    "outputProperties": [],
+    "queue": "none",
+    "blockInputOverrides": false,
+    "domain": "mqtt",
+    "service": "publish",
+    "x": 440,
+    "y": 120,
+    "wires": [
+      [
+        "roarpi_debug"
+      ]
+    ]
+  },
+  {
+    "id": "roarpi_mqtt_off",
+    "type": "api-call-service",
+    "z": "roarpi_tab",
+    "name": "Jungle OFF",
+    "server": "eece7e7f.6b09e",
+    "version": 7,
+    "debugenabled": false,
+    "action": "mqtt.publish",
+    "floorId": [],
+    "areaId": [],
+    "deviceId": [],
+    "entityId": [],
+    "labelId": [],
+    "data": "{\"topic\":\"roarpi/ambient/set\",\"payload\":\"OFF\",\"qos\":1,\"retain\":true}",
+    "dataType": "json",
+    "mergeContext": "",
+    "mustacheAltTags": false,
+    "outputProperties": [],
+    "queue": "none",
+    "blockInputOverrides": false,
+    "domain": "mqtt",
+    "service": "publish",
+    "x": 440,
+    "y": 220,
+    "wires": [
+      [
+        "roarpi_debug"
+      ]
+    ]
+  },
+  {
+    "id": "roarpi_roar_test",
+    "type": "inject",
+    "z": "roarpi_tab",
+    "name": "Test dinosaur roar",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "PLAY",
+    "payloadType": "str",
+    "x": 180,
+    "y": 340,
+    "wires": [
+      [
+        "roarpi_mqtt_roar"
+      ]
+    ]
+  },
+  {
+    "id": "roarpi_mqtt_roar",
+    "type": "api-call-service",
+    "z": "roarpi_tab",
+    "name": "Dinosaur ROAR",
+    "server": "eece7e7f.6b09e",
+    "version": 7,
+    "debugenabled": false,
+    "action": "mqtt.publish",
+    "floorId": [],
+    "areaId": [],
+    "deviceId": [],
+    "entityId": [],
+    "labelId": [],
+    "data": "{\"topic\":\"roarpi/roar/play\",\"payload\":\"PLAY\",\"qos\":1,\"retain\":false}",
+    "dataType": "json",
+    "mergeContext": "",
+    "mustacheAltTags": false,
+    "outputProperties": [],
+    "queue": "none",
+    "blockInputOverrides": false,
+    "domain": "mqtt",
+    "service": "publish",
+    "x": 450,
+    "y": 340,
+    "wires": [
+      [
+        "roarpi_debug"
+      ]
+    ]
+  },
+  {
+    "id": "roarpi_roar_note",
+    "type": "comment",
+    "z": "roarpi_tab",
+    "name": "Future toilet-lid sensor connects to Dinosaur ROAR.",
+    "info": "The roar command is a one-shot MQTT event and must never be retained.",
+    "x": 270,
+    "y": 290,
+    "wires": []
+  },
+  {
+    "id": "roarpi_debug",
+    "type": "debug",
+    "z": "roarpi_tab",
+    "name": "RoarPi command",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 680,
+    "y": 170,
+    "wires": []
+  },
+  {
+    "id": "roarpi_note",
+    "type": "comment",
+    "z": "roarpi_tab",
+    "name": "Motion during the five-minute clear period cancels the OFF event.",
+    "info": "The Home Assistant state node only emits after the occupancy entity remains off continuously for five minutes.",
+    "x": 300,
+    "y": 60,
+    "wires": []
+  }
+]

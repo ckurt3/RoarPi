@@ -1,0 +1,29 @@
+[Unit]
+Description=RoarPi bathroom audio player
+After=network-online.target sound.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=roarpi
+Group=roarpi
+SupplementaryGroups=audio
+WorkingDirectory=/opt/roarpi
+EnvironmentFile=/etc/roarpi/roarpi.env
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONPATH=/opt/roarpi/src
+Environment=SDL_AUDIODRIVER=alsa
+ExecStart=/opt/roarpi/.venv/bin/python -m roarpi
+ExecStopPost=+/usr/local/sbin/roarpi-network-recovery --if-service-failed
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

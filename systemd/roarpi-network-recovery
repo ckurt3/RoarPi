@@ -1,0 +1,76 @@
+#!/usr/bin/bash
+set -uo pipefail
+
+force_recovery=false
+
+log() {
+    echo "$*"
+}
+
+default_route() {
+    /usr/sbin/ip -4 route show default 2>/dev/null | /usr/bin/head -n 1
+}
+
+route="$(default_route)"
+gateway="${ROARPI_GATEWAY:-$(/usr/bin/awk '{print $3}' <<<"$route")}" 
+interface="${ROARPI_WIFI_INTERFACE:-$(/usr/bin/awk '{print $5}' <<<"$route")}" 
+interface="${interface:-wlan0}"
+connection_name="${ROARPI_WIFI_CONNECTION:-}"
+
+if [[ -z "$connection_name" ]]; then
+    connection_name="$(/usr/bin/nmcli -g GENERAL.CONNECTION device show "$interface" 2>/dev/null | /usr/bin/head -n 1)"
+fi
+
+gateway_is_reachable() {
+    [[ -n "$gateway" ]] && /usr/bin/ping -c 3 -W 2 "$gateway" >/dev/null 2>&1
+}
+
+case "${1:-}" in
+    "")
+        ;;
+    --force)
+        force_recovery=true
+        ;;
+    --if-service-failed)
+        if [[ "${SERVICE_RESULT:-success}" == "success" ]]; then
+            exit 0
+        fi
+        log "RoarPi failed with result ${SERVICE_RESULT:-unknown}; checking network"
+        ;;
+    *)
+        echo "Usage: $0 [--force|--if-service-failed]" >&2
+        exit 2
+        ;;
+esac
+
+if [[ "$force_recovery" == false ]] && gateway_is_reachable; then
+    log "Gateway $gateway is reachable; no network recovery needed"
+    exit 0
+fi
+
+if [[ -z "$connection_name" ]]; then
+    log "No active NetworkManager connection found for $interface; recovery skipped"
+    exit 1
+fi
+
+log "Cycling NetworkManager connection $connection_name on $interface"
+/usr/bin/nmcli connection down "$connection_name" >/dev/null 2>&1 || true
+/usr/bin/sleep 5
+/usr/bin/nmcli --wait 30 connection up "$connection_name" || true
+
+for attempt in 1 2 3 4 5 6; do
+    route="$(default_route)"
+    if [[ -z "${ROARPI_GATEWAY:-}" ]]; then
+        gateway="$(/usr/bin/awk '{print $3}' <<<"$route")"
+    fi
+    if gateway_is_reachable; then
+        log "Network connectivity recovered on attempt $attempt"
+        exit 0
+    fi
+    if [[ "$attempt" -lt 6 ]]; then
+        /usr/bin/sleep 5
+    fi
+done
+
+log "Network recovery failed; rebooting the Pi"
+/usr/bin/systemctl reboot
