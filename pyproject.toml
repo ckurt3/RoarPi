@@ -2,6 +2,7 @@
 name = "roarpi"
 version = "0.1.0"
 description = "Home Assistant-controlled Raspberry Pi bathroom audio player"
+license = "MIT"
 requires-python = ">=3.11"
 dependencies = [
     "paho-mqtt==2.1.0",

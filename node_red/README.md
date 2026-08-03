@@ -1,8 +1,11 @@
 # Node-RED flow
 
-`half-bath-jungle.json` targets the existing Node-RED Home Assistant server
-configuration named `Home Assistant` (`eece7e7f.6b09e`). It uses the same
-Home Assistant node versions already present in the UBE flow:
+`half-bath-jungle.json` is a reusable export with its Home Assistant server and
+motion entity intentionally left unconfigured. After importing it, select your
+Home Assistant server on all five Home Assistant nodes and replace
+`binary_sensor.replace_with_bathroom_motion` on both state-change nodes.
+
+The export uses:
 
 - `server-state-changed` version 6
 - `api-call-service` version 7

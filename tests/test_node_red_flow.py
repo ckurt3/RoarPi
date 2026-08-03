@@ -4,7 +4,7 @@ import unittest
 
 
 FLOW_PATH = Path(__file__).parents[1] / "node_red" / "half-bath-jungle.json"
-MOTION_ENTITY = "binary_sensor.half_bathroom_half_bath_matter_motion_occupancy"
+MOTION_ENTITY = "binary_sensor.replace_with_bathroom_motion"
 
 
 class NodeRedFlowTests(unittest.TestCase):
@@ -12,7 +12,7 @@ class NodeRedFlowTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.nodes = json.loads(FLOW_PATH.read_text())
 
-    def test_flow_targets_the_existing_motion_entity(self) -> None:
+    def test_flow_uses_the_documented_motion_placeholder(self) -> None:
         state_nodes = [
             node for node in self.nodes if node["type"] == "server-state-changed"
         ]
@@ -21,6 +21,12 @@ class NodeRedFlowTests(unittest.TestCase):
         self.assertTrue(
             all(MOTION_ENTITY in node["entities"]["entity"] for node in state_nodes)
         )
+        self.assertTrue(all(node["server"] == "" for node in state_nodes))
+
+        action_nodes = [
+            node for node in self.nodes if node["type"] == "api-call-service"
+        ]
+        self.assertTrue(all(node["server"] == "" for node in action_nodes))
 
     def test_clear_branch_waits_five_continuous_minutes(self) -> None:
         clear_node = next(node for node in self.nodes if node["id"] == "roarpi_motion_off")

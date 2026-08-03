@@ -6,8 +6,8 @@ plays audio through its 3.5 mm output.
 
 The first milestone is intentionally small:
 
-- `binary_sensor.half_bathroom_half_bath_matter_motion_occupancy` turning on
-  starts a looping jungle ambience.
+- A configured bathroom occupancy sensor turning on starts a looping jungle
+  ambience.
 - Five continuous minutes with occupancy off stops the ambience.
 - MQTT discovery exposes a manual Jungle ambience switch in Home Assistant.
 - A second mixer channel fades a quieter T-Rex roar over the jungle. A manual
@@ -33,6 +33,12 @@ state after a restart. The one-shot roar command is never retained.
 - `config/roarpi.env.example`: deployment configuration without secrets
 - `scripts/install.sh`: Raspberry Pi installation helper
 - `audio/`: local audio assets for `jungle.ogg` and `dinosaur-roar.wav`
+
+## License
+
+RoarPi's source code is available under the [MIT License](LICENSE). Bundled
+audio retains its original public-domain or CC0 terms; see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Local tests
 
@@ -84,6 +90,6 @@ mosquitto_pub -h homeassistant.local -u roarpi -P 'REDACTED' \
   -t roarpi/ambient/set -m OFF -r
 ```
 
-The Node-RED flow in `node_red/half-bath-jungle.json` is wired to the existing
-Home Assistant server configuration. Import and deploy it after the Pi appears
-as an MQTT device.
+The reusable Node-RED flow in `node_red/half-bath-jungle.json` intentionally
+leaves the Home Assistant server and motion entity unconfigured. Follow
+`node_red/README.md`, then deploy it after the Pi appears as an MQTT device.

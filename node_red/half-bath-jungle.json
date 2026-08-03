@@ -10,14 +10,14 @@
     "id": "roarpi_motion_on",
     "type": "server-state-changed",
     "z": "roarpi_tab",
-    "name": "Half Bath occupied",
-    "server": "eece7e7f.6b09e",
+    "name": "Bathroom occupied",
+    "server": "",
     "version": 6,
     "outputs": 2,
     "exposeAsEntityConfig": "",
     "entities": {
       "entity": [
-        "binary_sensor.half_bathroom_half_bath_matter_motion_occupancy"
+        "binary_sensor.replace_with_bathroom_motion"
       ],
       "substring": [],
       "regex": []
@@ -70,13 +70,13 @@
     "type": "server-state-changed",
     "z": "roarpi_tab",
     "name": "Clear for 5 minutes",
-    "server": "eece7e7f.6b09e",
+    "server": "",
     "version": 6,
     "outputs": 2,
     "exposeAsEntityConfig": "",
     "entities": {
       "entity": [
-        "binary_sensor.half_bathroom_half_bath_matter_motion_occupancy"
+        "binary_sensor.replace_with_bathroom_motion"
       ],
       "substring": [],
       "regex": []
@@ -129,7 +129,7 @@
     "type": "api-call-service",
     "z": "roarpi_tab",
     "name": "Jungle ON",
-    "server": "eece7e7f.6b09e",
+    "server": "",
     "version": 7,
     "debugenabled": false,
     "action": "mqtt.publish",
@@ -160,7 +160,7 @@
     "type": "api-call-service",
     "z": "roarpi_tab",
     "name": "Jungle OFF",
-    "server": "eece7e7f.6b09e",
+    "server": "",
     "version": 7,
     "debugenabled": false,
     "action": "mqtt.publish",
@@ -220,7 +220,7 @@
     "type": "api-call-service",
     "z": "roarpi_tab",
     "name": "Dinosaur ROAR",
-    "server": "eece7e7f.6b09e",
+    "server": "",
     "version": 7,
     "debugenabled": false,
     "action": "mqtt.publish",
