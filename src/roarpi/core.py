@@ -33,16 +33,15 @@ class AudioController:
 
     def set_ambient(self, payload: str) -> None:
         command = payload.strip().upper()
-        if command not in {"ON", "OFF"}:
+        if command not in {"ON", "PLAY", "OFF"}:
             raise ValueError(f"Unsupported ambient command: {payload!r}")
 
-        requested_on = command == "ON"
-        if requested_on != self._ambient_on:
-            if requested_on:
-                self._audio.start_ambient()
-            else:
-                self._audio.stop_ambient()
-            self._ambient_on = requested_on
+        requested_on = command != "OFF"
+        if requested_on:
+            self._audio.start_ambient()
+        elif self._ambient_on:
+            self._audio.stop_ambient()
+        self._ambient_on = requested_on
         self.publish_current_state()
 
     def play_roar(self) -> None:
