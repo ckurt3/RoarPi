@@ -39,12 +39,13 @@ class Config:
     mqtt_client_id: str
     mqtt_base_topic: str
     discovery_prefix: str
-    ambient_file: Path
-    roar_file: Path
+    ambient_files: tuple[Path, ...]
+    roar_files: tuple[Path, ...]
     ambient_volume: float
     roar_volume: float
     duck_volume: float
     fade_ms: int
+    sample_rate: int
     audio_device: str | None
     mqtt_disconnect_timeout: int
 
@@ -76,21 +77,32 @@ class Config:
             discovery_prefix=env.get(
                 "ROARPI_DISCOVERY_PREFIX", "homeassistant"
             ).strip().strip("/"),
-            ambient_file=Path(
-                env.get("ROARPI_AMBIENT_FILE", "/opt/roarpi/audio/jungle.ogg")
+            ambient_files=tuple(
+                Path(value.strip())
+                for value in env.get(
+                    "ROARPI_AMBIENT_FILES",
+                    env.get("ROARPI_AMBIENT_FILE", "/opt/roarpi/audio/jungle.ogg"),
+                ).split(",")
+                if value.strip()
             ),
-            roar_file=Path(
-                env.get(
-                    "ROARPI_ROAR_FILE",
-                    "/opt/roarpi/audio/dinosaur-roar.wav",
-                )
+            roar_files=tuple(
+                Path(value.strip())
+                for value in env.get(
+                    "ROARPI_ROAR_FILES",
+                    env.get(
+                        "ROARPI_ROAR_FILE",
+                        "/opt/roarpi/audio/dinosaur-roar.wav",
+                    ),
+                ).split(",")
+                if value.strip()
             ),
             ambient_volume=_float_between(
                 env, "ROARPI_AMBIENT_VOLUME", 0.35, 0.0, 1.0
             ),
-            roar_volume=_float_between(env, "ROARPI_ROAR_VOLUME", 0.24, 0.0, 1.0),
+            roar_volume=_float_between(env, "ROARPI_ROAR_VOLUME", 1.00, 0.0, 1.0),
             duck_volume=_float_between(env, "ROARPI_DUCK_VOLUME", 0.35, 0.0, 1.0),
             fade_ms=_positive_int(env, "ROARPI_FADE_MS", 2000),
+            sample_rate=_positive_int(env, "ROARPI_SAMPLE_RATE", 48000),
             audio_device=env.get("ROARPI_AUDIO_DEVICE", "").strip() or None,
             mqtt_disconnect_timeout=_positive_int(
                 env, "ROARPI_MQTT_DISCONNECT_TIMEOUT", 300

@@ -17,5 +17,8 @@ The flow has two explicit branches:
 2. Occupancy stays `off` continuously for five minutes and publishes retained
    `OFF`. Any new occupancy before five minutes cancels that pending event.
 
+Both state nodes enable `outputOnlyOnStateChange`, so continued motion while
+occupied does not publish another `ON` or reroll the current ambience.
+
 The MQTT publish is performed by Home Assistant's `mqtt.publish` action, so the
 flow does not need a second broker credential stored in Node-RED.
